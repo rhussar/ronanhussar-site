@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+  <channel>
+    <title>Sample Substack</title>
+    <link>https://example.substack.com</link>
+    <item>
+      <title><![CDATA[On finishing]]></title>
+      <description><![CDATA[<p>Why the last mile is the <b>honest</b> one &amp; other notes.</p>]]></description>
+      <link>https://example.substack.com/p/on-finishing?utm_source=rss</link>
+      <guid isPermaLink="false">https://example.substack.com/p/on-finishing</guid>
+      <pubDate>Mon, 08 Sep 2026 12:00:00 GMT</pubDate>
+      <enclosure url="https://substackcdn.com/image/fetch/w_1200/https://example.com/cover.jpg" length="0" type="image/jpeg"/>
+    </item>
+    <item>
+      <title>Tools I actually use</title>
+      <description>A short list.</description>
+      <link>https://example.substack.com/p/tools-i-actually-use</link>
+      <pubDate>Mon, 01 Sep 2026 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

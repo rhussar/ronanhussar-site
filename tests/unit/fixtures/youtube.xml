@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <title>Sample channel</title>
+  <entry>
+    <id>yt:video:AAAAAAAAAA1</id>
+    <yt:videoId>AAAAAAAAAA1</yt:videoId>
+    <title>A long video about running</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=AAAAAAAAAA1"/>
+    <published>2026-09-01T10:00:00+00:00</published>
+    <media:group>
+      <media:title>A long video about running</media:title>
+      <media:thumbnail url="https://i.ytimg.com/vi/AAAAAAAAAA1/hqdefault.jpg" width="480" height="360"/>
+      <media:description>Notes on a marathon build.</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:BBBBBBBBBB2</id>
+    <yt:videoId>BBBBBBBBBB2</yt:videoId>
+    <title>Deadlift day #shorts</title>
+    <link rel="alternate" href="https://www.youtube.com/shorts/BBBBBBBBBB2"/>
+    <published>2026-09-10T10:00:00+00:00</published>
+    <media:group>
+      <media:title>Deadlift day #shorts</media:title>
+      <media:description>Quick one.</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <id>yt:video:CCCCCCCCCC3</id>
+    <yt:videoId>CCCCCCCCCC3</yt:videoId>
+    <title>Windsurfing in September</title>
+    <link rel="alternate" href="https://youtu.be/CCCCCCCCCC3"/>
+    <published>2026-08-20T10:00:00+00:00</published>
+    <media:group>
+      <media:description>Flat water, good wind. #Shorts</media:description>
+    </media:group>
+  </entry>
+</feed>

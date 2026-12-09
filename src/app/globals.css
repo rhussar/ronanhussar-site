@@ -1,0 +1,1522 @@
+@import "tailwindcss";
+
+/* ── Tokens: soft architectural ──────────────────────────────────────── */
+:root {
+  --bg: #efeae2;
+  --bg-2: #e6e0d6;
+  --ink: #1f1e1c;
+  --ink-2: #6b675f;
+  --line: #d3ccc0;
+  --accent: #9a4f1f;
+  --accent-2: #ffc48a;
+  --label: #f7f4ee;
+  --shadow: 0 1px 2px rgb(31 30 28 / 0.06), 0 12px 40px rgb(31 30 28 / 0.08);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-text: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The open book in the portico: its pages, and the hand it's signed in. */
+  --font-book: var(--font-cormorant), Garamond, Georgia, serif;
+  --font-hand: var(--font-delafield), "Snell Roundhand", cursive;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto;
+  /* Never let stray overflow widen the mobile layout viewport (it would push the fixed HUD off-screen). */
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  line-height: 1.5;
+}
+
+/* ── Stage: poster and canvas ────────────────────────────────────────── */
+.stage {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: 0;
+  background: var(--bg-2);
+}
+.stage-poster,
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stage-canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.stage-canvas[data-live="true"] {
+  opacity: 1;
+}
+.stage-poster[data-hidden="true"] {
+  opacity: 0;
+  transition: opacity 600ms ease-out 200ms;
+}
+html[data-webgl="no"] .stage-canvas,
+html[data-save="yes"] .stage-canvas {
+  display: none;
+}
+/* World mode: the canvas takes the pointer; the page behind is inert. */
+html[data-mode="walk"] .stage-canvas {
+  touch-action: none;
+  cursor: grab;
+}
+html[data-mode="walk"] .stage-canvas:active {
+  cursor: grabbing;
+}
+html[data-mode="walk"] {
+  overflow: hidden;
+}
+html[data-mode="walk"] .entrance {
+  visibility: hidden;
+}
+
+/* ── Entrance sections over the stage ────────────────────────────────── */
+.entrance {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.entrance-section {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: clamp(24px, 6vh, 64px) 16px;
+  /* The world is underneath: only the labels catch the pointer, so a drag
+     anywhere else grabs the view. */
+  pointer-events: none;
+}
+.entrance-section > * {
+  pointer-events: auto;
+}
+html[data-webgl="yes"] .stage-canvas[data-live="true"] {
+  cursor: grab;
+}
+.entrance-section:first-child {
+  align-items: flex-end;
+}
+/* The permalink page's single label still hangs at the bottom; the home
+   page's centred screens do not. */
+.entrance-section:last-child:not(.statement-section) {
+  min-height: 70svh;
+  align-items: flex-end;
+}
+
+/* ── Welcome: the title card on the first screen ─────────────────────── */
+.entrance-section.welcome-section {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  /* Centred on the viewport, not in the left gutter the wall labels use. */
+  padding-left: 16px;
+  padding-right: 16px;
+}
+/* The sky, holding the first screen until the live view is ready. It hides
+   the poster, so arriving never shows a different scene than walking does.
+   Colours mirror look.ts sky.zenith and sky.horizon. */
+.welcome-section::after {
+  content: "";
+  /* Fixed, not absolute: while it is opaque it has to cover the whole
+     viewport, or scrolling early shows the poster below its bottom edge. */
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    180deg,
+    #35598f 0%,
+    #6b5f8e 44%,
+    #d59a70 80%,
+    #efc79b 100%
+  );
+  transition: opacity 900ms ease-out 1200ms;
+}
+html:has(.stage-canvas[data-live="true"]) .welcome-section::after {
+  opacity: 0;
+}
+/* No scrolling until the greeting has handed over: scrolling drives the
+   camera, and there is no camera to drive behind the sky. Set before first
+   paint by the inline <head> script; ArrivalStage lifts it. */
+html[data-arriving="yes"] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.welcome {
+  /* The world is underneath: a drag across the title still grabs the view. */
+  pointer-events: none;
+  display: grid;
+  max-width: min(900px, 100%);
+  text-align: center;
+  color: var(--label);
+  /* Above the sky and the haze, which are the section's own layers. */
+  position: relative;
+  z-index: 1;
+  /* Declared visible so walk mode fades this rather than inheriting the
+     hard cut on .entrance; visibility flips only once the fade has run. */
+  visibility: visible;
+  transition: opacity 320ms ease-out, visibility 0s;
+}
+/* Both beats occupy the same centred spot, so the hint lands where the
+   greeting was rather than under it. */
+.welcome > * {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.welcome-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(34px, 7.5vw, 76px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  text-shadow:
+    0 1px 0 rgb(31 30 28 / 0.9), 0 -1px 0 rgb(31 30 28 / 0.9),
+    1px 0 0 rgb(31 30 28 / 0.9), -1px 0 0 rgb(31 30 28 / 0.9),
+    0 4px 18px rgb(31 30 28 / 0.5);
+  opacity: 1;
+  transition: opacity 600ms ease-out 200ms;
+}
+/* Fades in on the first paint. A keyframe animation would keep hold of
+   opacity and swallow the fade-out below when the world arrives early. */
+@starting-style {
+  .welcome-title {
+    opacity: 0;
+  }
+}
+.welcome-hint {
+  margin: 0;
+  /* The greeting's face, a step down in size and weight. */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(18px, 2.8vw, 30px);
+  line-height: 1.25;
+  text-wrap: balance;
+  text-shadow:
+    0 1px 0 rgb(31 30 28 / 0.9), 0 -1px 0 rgb(31 30 28 / 0.9),
+    1px 0 0 rgb(31 30 28 / 0.9), -1px 0 0 rgb(31 30 28 / 0.9),
+    0 4px 18px rgb(31 30 28 / 0.5);
+  opacity: 0;
+  transition: opacity 800ms ease-out 1900ms;
+}
+/* The greeting holds the sky until there is a world to walk into: it leaves
+   on the same cue that lifts the sky, and the hint follows it in. The delay
+   is the greeting's minimum stay, for when the world is ready in a blink. */
+html:has(.stage-canvas[data-live="true"]) .welcome-title {
+  opacity: 0;
+  transition: opacity 900ms ease-out 1200ms;
+}
+html:has(.stage-canvas[data-live="true"]) .welcome-hint {
+  opacity: 1;
+}
+/* No live view is coming: show the sky's scene behind the greeting and put
+   both lines up together, stacked, rather than waiting for a cue that never
+   arrives. (The hint itself stays hidden without WebGL — see below.) */
+html[data-webgl="no"] .welcome-section::after,
+html[data-save="yes"] .welcome-section::after {
+  opacity: 0;
+}
+html[data-webgl="no"] .welcome,
+html[data-save="yes"] .welcome {
+  display: block;
+}
+html[data-save="yes"] .welcome-hint {
+  opacity: 1;
+  margin-top: 18px;
+}
+/* Key caps inside running text: the greeting and the HUD's walk hint. Sized
+   in em so one rule serves the greeting's display type and the chip's small
+   type, and text-shadow is cleared because the cap has its own background. */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* A fixed width, not a minimum: every cap is one glyph, and W and the
+     arrows are wider than A S D, so a minimum left the row visibly ragged. */
+  width: 1.7em;
+  padding: 0.14em 0 0.1em;
+  margin: 0 0.1em;
+  font-family: var(--font-text);
+  font-size: 0.74em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 0.3em;
+  box-shadow: 0 1px 2px rgb(31 30 28 / 0.18);
+  text-shadow: none;
+  vertical-align: baseline;
+  translate: 0 -0.05em;
+}
+
+/* Which wording, decided before first paint by the inline <head> script. */
+.when-touch {
+  display: none;
+}
+html[data-pointer="coarse"] .when-keys {
+  display: none;
+}
+html[data-pointer="coarse"] .when-touch {
+  display: inline;
+}
+/* No WebGL: there is no world to walk, so don't promise one. */
+html[data-webgl="no"] .welcome-hint {
+  display: none;
+}
+/* Walk mode: the wall labels cut, the title card fades. */
+html[data-mode="walk"] .welcome {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms ease-out, visibility 0s linear 320ms;
+}
+/* ── The lede: the second screen, set like the greeting ──────────────── */
+.entrance-section.statement-section {
+  justify-content: center;
+  /* Centred on the viewport, not in the wall labels' left gutter. */
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.statement {
+  /* Only the button takes the pointer; a drag anywhere else grabs the view. */
+  pointer-events: none;
+  max-width: min(760px, 100%);
+  text-align: center;
+  color: var(--label);
+}
+.statement-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(28px, 5vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  text-shadow:
+    0 1px 0 rgb(31 30 28 / 0.9), 0 -1px 0 rgb(31 30 28 / 0.9),
+    1px 0 0 rgb(31 30 28 / 0.9), -1px 0 0 rgb(31 30 28 / 0.9),
+    0 4px 18px rgb(31 30 28 / 0.5);
+}
+.statement p:not(.statement-cta) {
+  margin: clamp(14px, 2vh, 22px) 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(17px, 2.2vw, 26px);
+  line-height: 1.35;
+  text-wrap: balance;
+  text-shadow:
+    0 1px 0 rgb(31 30 28 / 0.9), 0 -1px 0 rgb(31 30 28 / 0.9),
+    1px 0 0 rgb(31 30 28 / 0.9), -1px 0 0 rgb(31 30 28 / 0.9),
+    0 4px 18px rgb(31 30 28 / 0.5);
+}
+.statement-cta {
+  margin: clamp(22px, 3.5vh, 38px) 0 0;
+}
+.statement-cta .button,
+.statement-cta .status {
+  pointer-events: auto;
+}
+.statement-cta .status {
+  color: var(--label);
+}
+
+.wall-label {
+  background: var(--label);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  padding: 22px 24px 24px;
+  max-width: 520px;
+  width: 100%;
+  border-radius: 2px;
+  border-left: 3px solid var(--accent-2);
+}
+.wall-label h1,
+.wall-label h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 0 0 6px;
+}
+.wall-label h1 {
+  font-size: clamp(30px, 6vw, 44px);
+}
+.wall-label h2 {
+  font-size: clamp(22px, 4vw, 28px);
+}
+.wall-label .meta {
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.wall-label p {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.wall-label p:last-child {
+  margin-bottom: 0;
+}
+.wall-label a:not(.button) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wall-label .caption {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0 0 8px;
+}
+/* ── Guest guide: keycaps ─────────────────────────────────────────────── */
+.guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px 28px;
+  margin: 14px 0 18px;
+}
+.guide-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: repeat(2, 40px);
+  gap: 5px;
+}
+.key,
+.guide-extras kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-text);
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(31 30 28 / 0.08);
+}
+.key {
+  font-size: 16px;
+}
+.key-wide {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+.guide-label.guide-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.guide-extras {
+  list-style: none;
+  padding: 14px 0 0;
+  margin: 0 0 14px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.guide-extras kbd {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  margin-right: 4px;
+  font-size: 12px;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+.guide-note.guide-note {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.button {
+  appearance: none;
+  border: 0;
+  background: var(--ink);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.button:hover {
+  transform: translateY(-1px);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.button.secondary {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+.status {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ── HUD ─────────────────────────────────────────────────────────────── */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  font-size: 14px;
+  color: var(--label);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 240ms ease-out, transform 240ms ease-out;
+}
+.hud[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+.hud[data-visible="false"] {
+  visibility: hidden;
+}
+.hud[data-visible="true"] > * {
+  pointer-events: auto;
+}
+.hud-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.hud-bottom {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+}
+.chip {
+  background: rgb(31 30 28 / 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 999px;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--label);
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  min-height: 40px;
+}
+.chip[aria-pressed="true"] {
+  background: rgb(255 196 138 / 0.85);
+  color: var(--ink);
+}
+.chip.quiet {
+  cursor: default;
+}
+.walk-controls {
+  position: absolute;
+  left: 50%;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 60px));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  pointer-events: none;
+  animation: controls-stay 7000ms ease-out both;
+}
+@keyframes controls-stay {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  6% { opacity: 1; transform: translate(-50%, 0); }
+  88% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+/* A cap with a word on it. The fixed width above is for single glyphs, where
+   it is what keeps a row of them even; "Esc" needs the room instead. */
+.keycap.keycap-word {
+  width: auto;
+  min-width: 1.7em;
+  padding-left: 0.42em;
+  padding-right: 0.42em;
+}
+
+/* Said the moment the pointer is taken, at the top where nothing else sits,
+   and faded out again: losing the cursor without being told how to get it
+   back is the one way this control scheme can feel like a trap. */
+.cursor-tip {
+  position: absolute;
+  left: 50%;
+  top: max(64px, calc(env(safe-area-inset-top) + 56px));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: controls-stay 5200ms ease-out both;
+}
+
+/* The aim point while the mouse holds the pointer. A ring rather than a dot,
+   so it reads on a whitewashed wall and against the sea alike. */
+.hud .crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 1.5px rgb(31 30 28 / 0.45);
+  pointer-events: none;
+}
+
+.hud-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 60px));
+  transform: translateX(-50%);
+  background: rgb(247 244 238 / 0.94);
+  color: var(--ink);
+  padding: 10px 14px;
+  border-radius: 2px;
+  border-left: 3px solid var(--accent-2);
+  max-width: min(420px, calc(100vw - 32px));
+  box-shadow: var(--shadow);
+  animation: rise 320ms ease-out;
+}
+/* The screening room's one-time tip: in the middle of the view, just under the crosshair. */
+.hud-hint-center {
+  top: calc(50% + 28px);
+  bottom: auto;
+  pointer-events: none;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ── Dialogs (native <dialog>) ───────────────────────────────────────── */
+dialog.panel {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(560px, calc(100vw - 32px));
+  width: 100%;
+  margin: auto;
+  color: var(--ink);
+}
+dialog.panel::backdrop {
+  background: rgb(31 30 28 / 0.35);
+  backdrop-filter: blur(2px);
+}
+dialog.panel[open] .wall-label {
+  animation: rise-in 240ms ease-out;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+dialog.panel.video {
+  max-width: min(960px, calc(100vw - 32px));
+}
+/* ── A book off the shelf: an open spread ───────────────────────────── */
+/* Tall enough that a spread fits the window without a scrollbar:
+   the UA's modal max-height (100% - 2em - 6px) is loosened, and the pages'
+   padding and height follow the window's height as well as its width. */
+dialog.panel.openbook {
+  max-width: min(1060px, calc(100vw - 24px));
+  max-height: calc(100dvh - 16px);
+  overflow-x: hidden;
+}
+dialog.panel.openbook[open] .spread {
+  animation: book-open 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Grows in place: sliding up from below pushed the spread past the dialog's
+   bottom edge while it played, and flashed a scrollbar on every opening. */
+@keyframes book-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* The cover: a band of leather all round, with the spine down the middle. */
+.openbook .spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 14px 16px 18px;
+  background: linear-gradient(90deg, #5b3a2b 0%, #4a2d21 48%, #2f1b14 50%, #4a2d21 52%, #5b3a2b 100%);
+  border-radius: 10px 12px 12px 10px;
+  box-shadow: 0 40px 90px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  color: var(--ink);
+}
+/* The pages: cream leaves, curved down into the gutter, with the block of
+   pages showing as stacked edges on the outer sides. */
+.openbook .page {
+  position: relative;
+  min-height: min(64dvh, 600px);
+  padding: clamp(20px, min(4.5vw, 5.5dvh), 52px) clamp(22px, 4vw, 48px);
+  background: #f7f1e3;
+  display: flex;
+  flex-direction: column;
+}
+.openbook .page.verso {
+  border-radius: 6px 1px 1px 6px;
+  background-image: linear-gradient(90deg, #f8f2e5 0%, #f7f1e3 78%, #e4dccb 96%, #cfc6b3 100%);
+  box-shadow: -2px 0 0 #ece5d4, -4px 0 0 #e1d9c6, -6px 0 0 #d6ceba, -8px 0 0 #cbc3ae, -10px 4px 14px rgb(0 0 0 / 0.25);
+  margin-right: 1px;
+}
+.openbook .page.recto {
+  border-radius: 1px 6px 6px 1px;
+  background-image: linear-gradient(270deg, #f8f2e5 0%, #f7f1e3 78%, #e4dccb 96%, #cfc6b3 100%);
+  box-shadow: 2px 0 0 #ece5d4, 4px 0 0 #e1d9c6, 6px 0 0 #d6ceba, 8px 0 0 #cbc3ae, 10px 4px 14px rgb(0 0 0 / 0.25);
+  margin-left: 1px;
+}
+.openbook .page .caption {
+  color: #8a7a62;
+}
+.openbook .page h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  font-size: clamp(30px, 4.2vw, 50px);
+  margin: 0 0 14px;
+}
+.openbook .page .author {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 2vw, 24px);
+  color: #4a4238;
+  margin: 0 0 22px;
+}
+.openbook .facts {
+  margin: auto 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid #d9d0bc;
+  font-size: 14px;
+  color: #5f5548;
+  display: grid;
+  gap: 6px;
+}
+.openbook .facts strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.openbook .page p.note {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.6;
+  margin: 0 0 14px;
+  max-width: 48ch;
+}
+.openbook .page p.note.first::first-letter {
+  font-size: 2.4em;
+  float: left;
+  line-height: 0.85;
+  padding: 4px 8px 0 0;
+  color: var(--accent);
+}
+.openbook .page .empty {
+  font-style: italic;
+  color: #8a7a62;
+}
+.openbook .folio {
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #a0917a;
+  text-transform: uppercase;
+}
+.openbook .page.recto .folio {
+  text-align: right;
+}
+/* Inside the leather at the corner, not hanging off it: overhanging, it was
+   clipped by the dialog and widened it into a sideways scroll on phones. */
+.openbook .dialog-close {
+  color: #f7f1e3;
+  top: 6px;
+  right: 6px;
+  background: #2f1b14;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+/* The book on the portico stand: set in Garamond, justified, with a drop
+   cap in red, and signed in a hand at the foot of the second page. */
+.openbook.about .page {
+  font-family: var(--font-book);
+  color: #2b2419;
+}
+.openbook.about .page h1 {
+  font-family: var(--font-book);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(34px, 4.4vw, 54px);
+  margin: 0 0 12px;
+}
+.openbook.about .rule {
+  position: relative;
+  width: 84px;
+  height: 2px;
+  margin: 0 0 24px;
+  background: #7a2e1f;
+}
+.openbook.about .rule::after {
+  content: "";
+  position: absolute;
+  left: 96px;
+  top: -3.5px;
+  width: 9px;
+  height: 9px;
+  background: #7a2e1f;
+  transform: rotate(45deg);
+}
+.openbook.about p.prose {
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 52ch;
+  text-align: justify;
+  hyphens: auto;
+}
+.openbook.about p.prose + p.prose {
+  text-indent: 1.4em;
+}
+/* Two lines deep: 3em at a 0.8 line height plus its padding sits inside two 1.5 lines. */
+.openbook.about p.prose.first .dropcap {
+  float: left;
+  font-size: 3em;
+  font-weight: 600;
+  line-height: 0.8;
+  padding: 5px 8px 0 0;
+  color: #7a2e1f;
+}
+.openbook.about .signature {
+  font-family: var(--font-hand);
+  font-size: clamp(46px, 5vw, 66px);
+  line-height: 1.15;
+  color: #1c2435;
+  text-align: right;
+  margin: 22px 0 0;
+}
+.openbook.about .signed {
+  font-style: italic;
+  text-align: right;
+  color: #4a4238;
+  margin: 0;
+}
+.openbook.about .folio,
+.openbook.about .page.recto .folio {
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+  font-style: italic;
+  font-size: 15px;
+  color: #7a2e1f;
+}
+@media (max-width: 720px) {
+  .openbook .spread {
+    grid-template-columns: 1fr;
+    background: linear-gradient(180deg, #5b3a2b 0%, #4a2d21 48%, #2f1b14 50%, #4a2d21 52%, #5b3a2b 100%);
+  }
+  .openbook .page {
+    min-height: 0;
+  }
+  .openbook .page.verso {
+    border-radius: 6px 6px 1px 1px;
+    margin: 0 0 1px;
+    box-shadow: 0 -2px 0 #ece5d4, 0 -4px 0 #e1d9c6, 0 -6px 0 #d6ceba;
+  }
+  .openbook .page.recto {
+    border-radius: 1px 1px 6px 6px;
+    margin: 1px 0 0;
+    box-shadow: 0 2px 0 #ece5d4, 0 4px 0 #e1d9c6, 0 6px 0 #d6ceba;
+  }
+}
+.dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.wall-label.relative {
+  position: relative;
+}
+.map svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.map .room {
+  fill: var(--bg-2);
+  stroke: var(--ink-2);
+  stroke-width: 0.25;
+  cursor: pointer;
+}
+.map .room:hover {
+  fill: var(--accent-2);
+}
+.map .room.here {
+  fill: var(--accent-2);
+}
+.map text {
+  font-family: var(--font-text);
+  font-size: 1.5px;
+  fill: var(--ink);
+  pointer-events: none;
+}
+.map text.note {
+  font-size: 1.3px;
+  fill: var(--ink-2);
+}
+
+/* ── The workshop computer ───────────────────────────────────────────── */
+dialog.panel.computer {
+  max-width: min(1040px, calc(100vw - 32px));
+}
+dialog.panel.computer[open] .screen {
+  animation: rise-in 240ms ease-out;
+}
+.computer .screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  max-height: calc(100svh - 48px);
+  margin: 0 auto;
+  background: linear-gradient(180deg, #35598f 0%, #2d8ca6 55%, #0f3d63 100%);
+  border: 10px solid #151516;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--font-text);
+  display: flex;
+  flex-direction: column;
+}
+.computer .screen::before {
+  /* the low sun on the wallpaper */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 72% 42%, rgb(255 217 171 / 0.5), transparent 32%);
+  pointer-events: none;
+}
+.computer .menubar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 26px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(8px);
+  flex: none;
+}
+.computer .menubar .clock {
+  margin-left: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.computer .desktop {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+}
+.computer .icons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: clamp(20px, 6vw, 64px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.computer .icons button {
+  background: transparent;
+  border: 0;
+  padding: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 132px;
+}
+.computer .icons button:hover,
+.computer .icons button:focus-visible {
+  background: rgb(255 255 255 / 0.14);
+  outline: 0;
+}
+.computer .icons .icon {
+  width: clamp(56px, 9vw, 84px);
+  height: clamp(56px, 9vw, 84px);
+  border-radius: 22%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 4.5vw, 42px);
+  color: var(--ink);
+  background: #ffc48a;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.3), inset 0 -3px 0 rgb(0 0 0 / 0.12);
+}
+.computer .icons .icon[data-n="1"] {
+  background: #f0e9d8;
+}
+.computer .icons .icon[data-n="2"] {
+  background: #9ad1c9;
+}
+.computer .icons .name {
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  text-align: center;
+}
+.computer .hint {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.75);
+  text-align: center;
+  margin: 0;
+}
+.computer .window {
+  position: relative;
+  flex: 1;
+  margin: 12px;
+  min-height: 0;
+  background: var(--label);
+  color: var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.4);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.computer .titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  flex: none;
+}
+.computer .lights {
+  display: flex;
+  gap: 7px;
+}
+.computer .light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d3ccc0;
+  border: 0;
+  padding: 0;
+  display: block;
+}
+.computer .light.close {
+  background: #ff5f57;
+  cursor: pointer;
+}
+.computer .titlebar .title {
+  flex: 1;
+  text-align: center;
+  font-weight: 600;
+}
+.computer .titlebar .open {
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.computer .titlebar .open:hover {
+  text-decoration: underline;
+}
+.computer .window[hidden],
+.computer .window iframe[hidden] {
+  display: none;
+}
+.computer .window iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+  display: block;
+}
+.computer .window .about {
+  flex: 1;
+  padding: 24px;
+  overflow: auto;
+  line-height: 1.5;
+}
+.computer .window .about p {
+  margin: 0 0 14px;
+  max-width: 64ch;
+}
+.computer .window .about .button {
+  display: inline-block;
+  margin-top: 6px;
+  text-decoration: none;
+}
+.computer .window .snapshot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: block;
+  overflow: hidden;
+  background: #0b2a5a;
+}
+.computer .window .snapshot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  transition: transform 300ms ease-out;
+}
+.computer .window .snapshot:hover img {
+  transform: scale(1.015);
+}
+.computer .window .snapshot-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--label);
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.computer .statusbar {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  flex: none;
+}
+@media (max-width: 640px) {
+  .computer .screen {
+    aspect-ratio: auto;
+    height: calc(100svh - 48px);
+    border-width: 6px;
+  }
+  .computer .icons button {
+    width: 96px;
+  }
+  .computer .statusbar span:last-child {
+    display: none;
+  }
+}
+
+/* ── Catalogue and permalink pages ───────────────────────────────────── */
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 16px 80px;
+}
+.page h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 6vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+.page h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 36px 0 12px;
+}
+.catalogue {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.catalogue li a {
+  display: block;
+  padding: 12px 14px;
+  background: var(--label);
+  border-left: 3px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 180ms ease-out;
+}
+.catalogue li a:hover {
+  border-color: var(--accent-2);
+}
+.catalogue .title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+}
+.catalogue .meta {
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.crumbs {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-bottom: 20px;
+}
+.crumbs a {
+  color: inherit;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud,
+  .stage-canvas,
+  .stage-poster,
+  .welcome,
+  .button,
+  .catalogue li a {
+    transition: none;
+  }
+  .hud-hint,
+  dialog.panel[open] .wall-label {
+    animation: none;
+  }
+  /* No two-beat sequence: the greeting and the hint are both up from the
+     start, stacked instead of sharing one grid cell. */
+  .welcome {
+    display: block;
+  }
+  .welcome-section::after {
+    transition: none;
+    opacity: 0;
+  }
+  .welcome-title,
+  .welcome-hint {
+    animation: none;
+    transition: none;
+    opacity: 1;
+  }
+  .welcome-hint {
+    margin-top: 18px;
+  }
+}
+@media (min-width: 720px) {
+  .entrance-section {
+    padding-left: clamp(24px, 8vw, 120px);
+  }
+}
+
+/* ── The screening room remote ───────────────────────────────────────── */
+/* The remote is not an overlay: it docks bottom-right, over the HUD, with
+   no backdrop, so the screen stays in view and the visitor can still move. */
+dialog.panel.remote {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  margin: 0;
+  width: auto;
+  max-width: min(340px, calc(100vw - 32px));
+  z-index: 30;
+}
+@media (max-width: 640px) {
+  dialog.panel.remote {
+    inset: auto 12px 72px auto;
+  }
+}
+dialog.panel.remote[open] .handset {
+  animation: rise-in 240ms ease-out;
+}
+.remote .handset {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 28px 22px 26px;
+  background: linear-gradient(180deg, #2a2a2d 0%, #1b1b1d 100%);
+  border-radius: 40px;
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  color: #e8e4dc;
+  text-align: center;
+}
+.remote .caption {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a968f;
+  margin: 0;
+}
+.remote .play {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  width: 120px;
+  height: 120px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ea5a4c 0%, #c8281f 70%, #9c1d16 100%);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 0 #6e130f, 0 14px 30px rgb(0 0 0 / 0.45);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.remote .play:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #6e130f, 0 6px 16px rgb(0 0 0 / 0.45);
+}
+.remote .play:disabled {
+  cursor: default;
+  filter: saturate(0.3);
+}
+.remote .play .glyph {
+  font-size: 44px;
+  line-height: 1;
+}
+.remote .play .word {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.remote .now {
+  margin: 0;
+  font-size: 14px;
+  color: #b9b4ab;
+}
+.remote .now strong {
+  color: #f1ede6;
+  font-weight: 600;
+}
+.remote .transport {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.remote .step {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: #3a3a3e;
+  color: #e8e4dc;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 4px 0 #111;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.remote .step:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 0 #111;
+}
+.remote .step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.remote .dialog-close {
+  color: #9a968f;
+}
+
+/* ── A channel from the portico table: its name and one button ──────── */
+dialog.panel.channel {
+  max-width: min(380px, calc(100vw - 32px));
+}
+.channel-card {
+  background: var(--label);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 14px;
+  padding: 26px 24px 18px;
+  text-align: center;
+}
+.channel-card h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 0 0 4px;
+}
+.channel-card .handle {
+  color: var(--ink-2);
+  font-size: 15px;
+  margin: 0 0 20px;
+}
+.channel-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: var(--brand, var(--ink));
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  box-shadow: 0 6px 16px -6px rgb(31 30 28 / 0.45);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, filter 180ms ease-out;
+}
+.channel-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px -8px rgb(31 30 28 / 0.5);
+}
+.channel-cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.channel-card .new-tab {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+/* ── The big screen's on-wall player (world/art/player.ts) ───────────── */
+/* A CSS3D layer over the canvas: pointer events pass through to the canvas
+   except on the embed itself, which sits on the screen's plane. */
+.stage-player {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.stage-player iframe,
+.stage-player .chrome {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  border: 0;
+}
+.stage-player iframe {
+  pointer-events: auto;
+  background: #000;
+}
+.stage-player .chrome {
+  pointer-events: none;
+}
+/* The close button sits where YouTube's fullscreen button would, clear of
+   the progress bar; sized for a 940 px wide picture. */
+.stage-player .chrome .close {
+  position: absolute;
+  right: 14px;
+  bottom: 52px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font: 28px/1 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.stage-player .chrome .close:hover {
+  background: rgb(0 0 0 / 0.8);
+}

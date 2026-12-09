@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440" preserveAspectRatio="xMidYMid slice">
+  <!-- Greybox poster placeholder. `npm run capture` replaces this with a render of the live scene. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26417a"/>
+      <stop offset="0.55" stop-color="#8f6f8a"/>
+      <stop offset="0.78" stop-color="#f2a663"/>
+      <stop offset="1" stop-color="#ffd9a0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4a56a"/>
+      <stop offset="0.3" stop-color="#4d8aa8"/>
+      <stop offset="1" stop-color="#1a3a5c"/>
+    </linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cbbfa8"/>
+      <stop offset="1" stop-color="#e7e1d3"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4dc"/>
+      <stop offset="0.25" stop-color="#ffd9a0" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#sky)"/>
+  <circle cx="1280" cy="1000" r="420" fill="url(#sun)"/>
+  <rect y="1010" width="2560" height="430" fill="url(#water)"/>
+  <!-- distant pavilion, low and wide -->
+  <rect x="1010" y="905" width="540" height="110" fill="#b9b5ad"/>
+  <rect x="1010" y="895" width="540" height="14" fill="#a19d95"/>
+  <rect x="1262" y="960" width="36" height="55" fill="#ffd9a0"/>
+  <rect x="1030" y="925" width="200" height="80" fill="#cfe3ee" opacity="0.5"/>
+  <!-- foreground shore and path -->
+  <path d="M0 1440 L0 1040 Q 640 1010 1280 1015 Q 1920 1010 2560 1040 L2560 1440 Z" fill="#d9cdb5"/>
+  <path d="M1180 1440 L1252 1015 L1308 1015 L1380 1440 Z" fill="url(#path)"/>
+  <path d="M1080 1440 L1150 1440 L1160 1230 Z" fill="#c9b993" opacity="0.6"/>
+  <path d="M1480 1440 L1410 1440 L1400 1230 Z" fill="#c9b993" opacity="0.6"/>
+</svg>

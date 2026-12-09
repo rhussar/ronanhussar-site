@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+# next
+.next/
+out/
+next-env.d.ts
+# vercel
+.vercel
+# env
+.env*.local
+.env
+# tests
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+tests/visual/**/*-actual.png
+tests/visual/**/*-diff.png
+# generated at install
+public/basis/
+# originals are never committed (GPS, size). The processed public/photos/ are.
+photos/originals/
+# misc
+.DS_Store
+*.tsbuildinfo
+*.pem
+npm-debug.log*
+
+# design references, not site assets
+Inspo/

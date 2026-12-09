@@ -1,0 +1,30 @@
+{
+  "videos": [
+    {
+      "id": "UuXe6RSBq1s",
+      "title": "iPhone 18 Pro Black Unboxing #apple",
+      "url": "https://www.youtube.com/watch?v=UuXe6RSBq1s",
+      "published": "2026-09-18T23:43:03.000Z",
+      "thumbnail": "/media/yt/UuXe6RSBq1s",
+      "isShort": true
+    },
+    {
+      "id": "hjikhbxTAvw",
+      "title": "Introducing Quick Add Calendar",
+      "url": "https://www.youtube.com/watch?v=hjikhbxTAvw",
+      "published": "2026-09-18T23:08:37.000Z",
+      "thumbnail": "/media/yt/hjikhbxTAvw",
+      "isShort": false
+    },
+    {
+      "id": "eOMo9dvY6qo",
+      "title": "I Shut Down My First Company. What's Next?",
+      "url": "https://www.youtube.com/watch?v=eOMo9dvY6qo",
+      "published": "2026-09-18T19:45:58.000Z",
+      "thumbnail": "/media/yt/eOMo9dvY6qo",
+      "isShort": false
+    }
+  ],
+  "essays": [],
+  "fetchedAt": "2026-09-24T01:20:11.275Z"
+}

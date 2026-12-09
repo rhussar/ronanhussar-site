@@ -1,0 +1,61 @@
+{
+  "name": "ronanhussar.com",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "photos": "tsx scripts/photos.mts",
+    "models": "tsx scripts/models.ts",
+    "capture": "tsx scripts/capture.ts",
+    "feeds:snapshot": "tsx scripts/feeds-snapshot.ts",
+    "check:budgets": "node --import tsx scripts/check-budgets.ts",
+    "postinstall": "node scripts/copy-basis.mjs",
+    "previews": "node scripts/previews.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1",
+    "lil-gui": "0.21.0",
+    "lucide-react": "1.47.0",
+    "next": "16.5.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sharp": "0.35.6",
+    "stats-gl": "4.2.3",
+    "three": "0.186.0",
+    "zustand": "5.0.15"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@gltf-transform/cli": "4.5.0",
+    "@gltf-transform/core": "4.5.0",
+    "@gltf-transform/extensions": "4.5.0",
+    "@gltf-transform/functions": "4.5.0",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "0.186.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.1",
+    "ktx2-encoder": "0.6.0",
+    "meshoptimizer": "1.2.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

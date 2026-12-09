@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#121b2a">
+    <meta name="description" content="How Private Calendar Agent handles Google Calendar and Slack data.">
+    <title>Privacy policy · Private Calendar Agent</title>
+    <link rel="stylesheet" href="/calendar-agent/style.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/calendar-agent/index.html"><span class="brand-mark" aria-hidden="true">◷</span> Private Calendar Agent</a>
+      <nav aria-label="Site navigation"><a href="/calendar-agent/privacy.html" aria-current="page">Privacy</a><a href="/calendar-agent/terms.html">Terms</a></nav>
+    </header>
+    <main class="document">
+      <p class="eyebrow">Last updated September 29, 2026</p>
+      <h1>Privacy policy</h1>
+      <p class="lede">Private Calendar Agent is a personal tool, not a service offered for public sign-up. It runs on an Oracle cloud server, receives requests through a private Slack conversation, and connects directly to Google Calendar only after the owner authorizes it.</p>
+
+      <h2>Google data the agent accesses</h2>
+      <p>The agent requests permission to read calendars and events, and to create, edit, or delete events on calendars the owner owns. A requested calendar view may include event titles, dates, times, descriptions, locations, links, guests, and availability. The agent reads relevant event data when answering a question or preparing a proposal; it does not maintain a full-calendar copy or run an automatic email scan.</p>
+
+      <h2>How the data is used</h2>
+      <p>Calendar information is used to answer the owner’s schedule questions, suggest times, detect conflicts, and prepare proposed calendar changes. An approved change is rechecked against Google Calendar before execution. The agent does not use Google data for advertising, sell it, or make it available to unrelated users. Restaurant discovery uses public search terms and does not send private calendar details to the public web search.</p>
+
+      <h2>Processing and sharing</h2>
+      <p>Google Calendar data is fetched directly from Google. Relevant request and calendar context may be processed through the owner’s signed-in Codex model service to generate a response or proposal. Requests and responses are delivered through Slack, which handles them under the owner’s Slack workspace settings. Calendar event details are not sent to restaurant booking sites by this agent.</p>
+
+      <h2>What is stored</h2>
+      <p>The Oracle server stores the Google OAuth credential in a restricted local file. It also stores Slack request and response history, proposed calendar actions, their revisions and approval states, and resulting Google event identifiers in local databases. Calendar events fetched for an answer are not saved as a general calendar mirror. There is currently no automatic retention deadline for local request or proposal history; it remains until the operator removes it. Google and Slack may retain data under their own policies.</p>
+
+      <h2>Control and security</h2>
+      <p>Only the configured owner’s private Slack messages are accepted as agent commands. The model does not receive the Google OAuth credential and cannot write to Google Calendar directly. Calendar writes require a separate approval step, and booking remains disabled until a dedicated test calendar has been verified. The owner may revoke the app’s Google access from Google Account settings. To request removal of locally stored agent data, use the support contact shown on the Google authorization screen.</p>
+
+      <p class="document-end"><a href="/calendar-agent/index.html">Back to overview <span aria-hidden="true">→</span></a></p>
+    </main>
+    <footer><span>Private Calendar Agent · Personal use only</span><div><a href="/calendar-agent/privacy.html">Privacy policy</a><a href="/calendar-agent/terms.html">Terms of service</a></div></footer>
+  </body>
+</html>
