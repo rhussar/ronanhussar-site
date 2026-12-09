@@ -21,6 +21,16 @@ the permalinks (`/w/[id]`) and the catalogue as real HTML. A plain three.js
 engine (`src/world/`) draws the pavilion in a separate chunk after the page
 has painted. React only renders the page and the HUD.
 
+## Copy a prompt for your coding agent
+
+```text
+Run https://github.com/rhussar/ronanhussar-site locally with
+Node.js 24. Follow the README install commands, start the dev
+server, and check that both the entrance and /catalogue load.
+Give me the local URLs and tell me how to stop the server. Keep
+this local.
+```
+
 ## Run locally
 
 You’ll need **Node.js 24** with npm. The gallery and catalogue run with the files in this repo.
@@ -56,17 +66,3 @@ npm run test:visual     # Mac only: Chrome on Metal, screenshot baselines
 ```
 
 The bundled Fraunces font uses the [SIL Open Font License](licenses/Fraunces-OFL.txt).
-
-## Use a coding agent
-
-<details>
-<summary><strong>Show the setup prompt</strong></summary>
-
-```text
-Run https://github.com/rhussar/ronanhussar-site locally with Node.js 24.
-Follow the README install commands, start the dev server, and check that both the entrance and /catalogue load.
-Give me the local URLs and tell me how to stop the server.
-Keep this local.
-```
-
-</details>
