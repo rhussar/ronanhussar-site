@@ -6,7 +6,9 @@ Walk through a waterfront gallery at sunset and explore the projects and photos 
 
 ## Get started
 
-**[Open the live gallery](https://ronanhussar.com)** · [Browse the catalogue](https://ronanhussar.com/catalogue)
+[![Open the live gallery](docs/media/get-started.svg)](https://ronanhussar.com)
+
+[Browse the catalogue](https://ronanhussar.com/catalogue)
 
 Choose **Walk in**. Use **WASD** or the arrow keys to move and **Q / E** to turn. Walk up to a label to open a project, or pick one directly from the catalogue.
 
@@ -57,9 +59,14 @@ The bundled Fraunces font uses the [SIL Open Font License](licenses/Fraunces-OFL
 
 ## Use a coding agent
 
+<details>
+<summary><strong>Show the setup prompt</strong></summary>
+
 ```text
 Run https://github.com/rhussar/ronanhussar-site locally with Node.js 24.
 Follow the README install commands, start the dev server, and check that both the entrance and /catalogue load.
 Give me the local URLs and tell me how to stop the server.
 Keep this local.
 ```
+
+</details>
