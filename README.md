@@ -6,11 +6,35 @@ A first-person walk through a glass-and-concrete gallery by the water at sunset.
 
 ![The entrance to the 3D portfolio gallery at sunset.](docs/media/gallery.png)
 
-1. Choose **Walk in** from the entrance.
-2. Use **WASD** or the **arrow keys** to move and **Q / E** to turn.
-3. Approach a label to open a project, or use the catalogue to jump straight to it.
-
 This repository is a public source snapshot of the portfolio. See the [design notes](PLAN.md) for the layout, rendering approach, and performance budgets.
+
+## Get started
+
+### Try it
+
+[Open the live gallery](https://ronanhussar.com), then choose **Walk in**. Move with **WASD** or the **arrow keys**, turn with **Q / E**, and approach a label to open a project. The [catalogue](https://ronanhussar.com/catalogue) lets you browse the same work on a regular web page.
+
+### Run locally
+
+You’ll need **Node.js 24** with npm. The gallery and catalogue run with the files in this repo.
+
+```bash
+git clone https://github.com/rhussar/ronanhussar-site.git
+cd ronanhussar-site
+npm ci --legacy-peer-deps
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). Check the port printed in Terminal if 3000 is already in use.
+
+### Use a coding agent
+
+```text
+Run https://github.com/rhussar/ronanhussar-site locally with Node.js 24.
+Follow the README install commands, start the dev server, and check that both the entrance and /catalogue load.
+Give me the local URLs and tell me how to stop the server.
+Keep this local.
+```
 
 ## Stack
 
@@ -19,12 +43,7 @@ the permalinks (`/w/[id]`) and the catalogue as real HTML. A plain three.js
 engine (`src/world/`) draws the pavilion in a separate chunk after the page
 has painted. React only renders the page and the HUD.
 
-## Develop
-
-```bash
-npm ci --legacy-peer-deps
-npm run dev
-```
+## Development notes
 
 Useful URLs while tuning:
 
